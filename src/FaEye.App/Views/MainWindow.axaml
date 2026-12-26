@@ -5,32 +5,38 @@
     xmlns:vm="using:FaEye.App.ViewModels"
     x:Class="FaEye.App.Views.MainWindow"
     x:DataType="vm:MainViewModel"
-    Title="Fa-Eye"
-    Width="500"
+    Title="Simple Calculator"
+    Width="400"
     Height="350">
 
     <StackPanel
-        HorizontalAlignment="Center"
-        VerticalAlignment="Center"
-        Spacing="20">
+        Margin="30"
+        Spacing="15"
+        VerticalAlignment="Center">
 
         <TextBlock
-            Text="{Binding Message}"
-            FontSize="24"
+            Text="Simple Calculator"
+            FontSize="26"
+            FontWeight="Bold"
             HorizontalAlignment="Center" />
+
+        <TextBox
+            Watermark="First number"
+            Text="{Binding FirstNumber, Mode=TwoWay}" />
+
+        <TextBox
+            Watermark="Second number"
+            Text="{Binding SecondNumber, Mode=TwoWay}" />
+
+        <Button
+            Content="Add Numbers"
+            Command="{Binding AddCommand}" />
 
         <TextBlock
-            Text="{Binding ClickCount, StringFormat='Clicks: {0}'}"
-            FontSize="16"
-            HorizontalAlignment="Center" />
-
-        <Button
-            Content="Change message"
-            Command="{Binding ChangeMessageCommand}" />
-
-        <Button
-            Content="Reset"
-            Command="{Binding ResetCommand}" />
+            Text="{Binding Result}"
+            FontSize="20"
+            HorizontalAlignment="Center"
+            Margin="0,10,0,0" />
 
     </StackPanel>
 
