@@ -2,42 +2,36 @@
 <Window
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:vm="using:FaEye.App.ViewModels"
     x:Class="FaEye.App.Views.MainWindow"
-    x:DataType="vm:MainViewModel"
-    Title="Simple Calculator"
-    Width="400"
-    Height="350">
+    Width="64"
+    Height="64"
+    CanResize="False"
+    SystemDecorations="None"
+    Background="Transparent"
+    TransparencyLevelHint="Transparent"
+    WindowStartupLocation="CenterScreen">
 
-    <StackPanel
-        Margin="30"
-        Spacing="15"
-        VerticalAlignment="Center">
-
-        <TextBlock
-            Text="Simple Calculator"
-            FontSize="26"
-            FontWeight="Bold"
-            HorizontalAlignment="Center" />
-
-        <TextBox
-            Watermark="First number"
-            Text="{Binding FirstNumber, Mode=TwoWay}" />
-
-        <TextBox
-            Watermark="Second number"
-            Text="{Binding SecondNumber, Mode=TwoWay}" />
-
-        <Button
-            Content="Add Numbers"
-            Command="{Binding AddCommand}" />
-
-        <TextBlock
-            Text="{Binding Result}"
-            FontSize="20"
+    <Grid>
+        <Border
+            x:Name="DockCircle"
+            Width="54"
+            Height="54"
+            CornerRadius="27"
+            Background="#66777777"
             HorizontalAlignment="Center"
-            Margin="0,10,0,0" />
+            VerticalAlignment="Center"
+            PointerEntered="OnPointerEntered"
+            PointerExited="OnPointerExited"
+            PointerPressed="OnPointerPressed">
 
-    </StackPanel>
+            <Image
+                x:Name="DockIcon"
+                Source="/Assets/fa-eye.png"
+                Stretch="Uniform"
+                Opacity="0"
+                IsHitTestVisible="False"/>
+
+        </Border>
+    </Grid>
 
 </Window>
