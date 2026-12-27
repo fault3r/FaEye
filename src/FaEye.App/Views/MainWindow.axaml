@@ -1,37 +1,27 @@
-
-<Window
+<UserControl
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    x:Class="FaEye.App.Views.MainWindow"
-    Width="64"
-    Height="64"
-    CanResize="False"
-    SystemDecorations="None"
-    Background="Transparent"
-    TransparencyLevelHint="Transparent"
-    WindowStartupLocation="CenterScreen">
+    x:Class="FaEye.App.Controls.FloatingCircle">
 
     <Grid>
         <Border
-            x:Name="DockCircle"
+            x:Name="Circle"
             Width="54"
             Height="54"
-            CornerRadius="27"
+            CornerRadius="100"
             Background="#66777777"
             HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            PointerEntered="OnPointerEntered"
-            PointerExited="OnPointerExited"
-            PointerPressed="OnPointerPressed">
+            VerticalAlignment="Center">
 
             <Image
-                x:Name="DockIcon"
-                Source="/Assets/fa-eye.png"
+                x:Name="Icon"
                 Stretch="Uniform"
+                Width="40"
+                Height="40"
                 Opacity="0"
                 IsHitTestVisible="False"/>
 
         </Border>
     </Grid>
 
-</Window>
+</UserControl>

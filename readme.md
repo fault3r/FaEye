@@ -1,43 +1,87 @@
-## First milestone
+# FaEye
+...
 
-1. Phase 1 — Technical prototype
-   - Create Avalonia application.
-   - Enable native Wayland backend.
-   - Test transparent windows.
-   - Test pointer events.
-   - Test topmost behavior.
-   - Verify what GNOME allows regarding positioning.
-   
-2. Phase 2 — Application infrastructure
-   - Application discovery.
-   - Desktop entry parsing.
-   - Icon resolution.
-   - Application launching.
-   - JSON settings.
+## Responsibilities
+Project              What belongs here
+Core              	Pure C# models, settings, states and rules
+Application	         Controllers, use cases and interfaces
+Infrastructure	      JSON storage, OS integration, Wayland
+App	               Avalonia UI, controls, ViewModels and executable
 
-3. Phase 3 — Fa-Eye dock
-   - Recreate the original dock.
-   - Integrate your existing icons.
-   - Implement hover animations.
-   - Implement expanded/collapsed states.
-   - Implement application button.
+Core
+No Avalonia, no Linux APIs, no external dependencies.
 
-4. Phase 4 — Menus
-   - Left-click behavior.
-   - Right-click behavior.
-   - Menu animations.
-   - Four-second auto-close.
-   - Settings window.
+Application
+Controls application behavior, such as:
+- When the circle becomes dimmed.
+- When it becomes visible.
+- When settings are loaded.
+- When a window movement is requested.
+It defines interfaces for external operations
 
-5. Phase 5 — GNOME integration investigation
-   - Explore supported workspace integration.
-   - Investigate window tracking.
-   - Test global shortcuts.
-   - Decide whether any features require a separate GNOME integration component.
+Infrastructure
+Implements those interfaces:
+- JSON settings.
+- Linux/Wayland-specific window operations.
+- Later, Windows-specific integrations.
+Keep platform-specific code in separate folders initially. If it grows, extract it into separate projects.
 
-6. Phase 6 — Distribution
-   - Startup on login.
-   - Application desktop entry.
-   - Installation script.
-   - .deb packaging.
-   - App icon and version information.
+App
+Contains all Avalonia-specific code:
+- FloatingCircle control.
+- XAML.
+- Animations.
+- Pointer events.
+- ViewModels.
+- MainWindow.
+
+FaEye/
+│
+├── FaEye.sln
+│
+├── src/
+│   │
+│   ├── FaEye.Core/
+│   │   ├── Floating/
+│   │   │   ├── FloatingCircleSettings.cs
+│   │   │   └── FloatingCircleState.cs
+│   │   │
+│   │   └── Common/
+│   │
+│   ├── FaEye.Application/
+│   │   ├── Abstractions/
+│   │   │   ├── ISettingsStore.cs
+│   │   │   └── IWindowService.cs
+│   │   │
+│   │   └── Floating/
+│   │       └── FloatingCircleController.cs
+│   │
+│   ├── FaEye.Infrastructure/
+│   │   ├── Settings/
+│   │   │   └── JsonSettingsStore.cs
+│   │   │
+│   │   └── Platform/
+│   │       └── Linux/
+│   │           └── WaylandWindowService.cs
+│   │
+│   └── FaEye.App/
+│       ├── Controls/
+│       │   └── FloatingCircle/
+│       │       ├── FloatingCircle.axaml
+│       │       ├── FloatingCircle.axaml.cs
+│       │       └── FloatingCircleViewModel.cs
+│       │
+│       ├── Views/
+│       │   └── MainWindow.axaml
+│       │
+│       ├── ViewModels/
+│       │   └── MainWindowViewModel.cs
+│       │
+│       ├── Assets/
+│       ├── App.axaml
+│       ├── App.axaml.cs
+│       └── Program.cs
+│
+└── tests/
+    ├── FaEye.Core.Tests/
+    └── FaEye.Application.Tests/

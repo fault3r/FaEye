@@ -1,5 +1,8 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/FaEye.Core/FaEye.Core.csproj" />
+    <Project Path="src/FaEye.Application/FaEye.Application.csproj" />
+    <Project Path="src/FaEye.Infrastructure/FaEye.Infrastructure.csproj" />
     <Project Path="src/FaEye.App/FaEye.App.csproj" />
   </Folder>
 </Solution>

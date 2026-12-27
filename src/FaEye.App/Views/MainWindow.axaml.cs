@@ -1,40 +1,72 @@
-
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 
-namespace FaEye.App.Views;
+namespace FaEye.App.Controls;
 
-public partial class MainWindow : Window
+public partial class FloatingCircle : UserControl
 {
-    private readonly DispatcherTimer _hideTimer;
-    private readonly DispatcherTimer _animationTimer;
+    // -------------------------
+    // Settings
+    // -------------------------
 
-    private double _currentSize = 54;
-    private double _targetSize = 54;
+    public double NormalSize { get; set; } = 64;
+
+    public double DimSize { get; set; } = 54;
+
+    public double IconSize { get; set; } = 40;
+
+    public double DimOpacity { get; set; } = 0.3;
+
+    public double VisibleOpacity { get; set; } = 1;
+
+    public double DimTime { get; set; } = 3;
+
+    public double AnimationSpeed { get; set; } = 0.2;
+
+    public IBrush CircleColor { get; set; } =
+        new SolidColorBrush(Color.Parse("#66777777"));
+
+    public string? IconPath { get; set; }
+
+
+    // -------------------------
+    // Internal state
+    // -------------------------
+
+    private double _currentSize;
+    private double _targetSize;
 
     private bool _isPointerInside;
 
-    public MainWindow()
+    private readonly DispatcherTimer _dimTimer;
+    private readonly DispatcherTimer _animationTimer;
+
+
+    // -------------------------
+    // Constructor
+    // -------------------------
+
+    public FloatingCircle()
     {
         InitializeComponent();
 
-        _hideTimer = new DispatcherTimer
+        _currentSize = DimSize;
+        _targetSize = DimSize;
+
+        _dimTimer = new DispatcherTimer
         {
-            Interval = TimeSpan.FromSeconds(2)
+            Interval = TimeSpan.FromSeconds(DimTime)
         };
 
-        _hideTimer.Tick += (_, _) =>
+        _dimTimer.Tick += (_, _) =>
         {
-            _hideTimer.Stop();
+            _dimTimer.Stop();
 
             if (!_isPointerInside)
-            {
-                DockIcon.Opacity = 0;
-                _targetSize = 54;
-                _animationTimer.Start();
-            }
+                Dim();
         };
 
         _animationTimer = new DispatcherTimer
@@ -42,30 +74,103 @@ public partial class MainWindow : Window
             Interval = TimeSpan.FromMilliseconds(16)
         };
 
-        _animationTimer.Tick += (_, _) => AnimateCircle();
+        _animationTimer.Tick += (_, _) => Animate();
+
+        Circle.PointerEntered += OnPointerEntered;
+        Circle.PointerExited += OnPointerExited;
+        Circle.PointerPressed += OnPointerPressed;
+
+        ApplySettings();
     }
 
-    private void OnPointerEntered(object? sender, PointerEventArgs e)
+
+    // -------------------------
+    // Public behaviors
+    // -------------------------
+
+    public void Scale()
     {
-        _isPointerInside = true;
+        _dimTimer.Stop();
 
-        _hideTimer.Stop();
+        Icon.Opacity = VisibleOpacity;
 
-        DockIcon.Opacity = 1;
+        _targetSize = NormalSize;
 
-        _targetSize = 64;
         _animationTimer.Start();
     }
 
-    private void OnPointerExited(object? sender, PointerEventArgs e)
+    public void Reset()
+    {
+        _dimTimer.Stop();
+
+        _targetSize = DimSize;
+
+        _animationTimer.Start();
+    }
+
+    public void Dim()
+    {
+        if (_isPointerInside)
+            return;
+
+        Icon.Opacity = 0;
+
+        Reset();
+    }
+
+    public void Show()
+    {
+        _dimTimer.Stop();
+
+        Icon.Opacity = VisibleOpacity;
+
+        _targetSize = NormalSize;
+
+        _animationTimer.Start();
+    }
+
+
+    // -------------------------
+    // Mouse behaviors
+    // -------------------------
+
+    private void OnPointerEntered(
+        object? sender,
+        PointerEventArgs e)
+    {
+        _isPointerInside = true;
+
+        Show();
+    }
+
+    private void OnPointerExited(
+        object? sender,
+        PointerEventArgs e)
     {
         _isPointerInside = false;
 
-        _hideTimer.Stop();
-        _hideTimer.Start();
+        _dimTimer.Stop();
+        _dimTimer.Start();
     }
 
-    private void AnimateCircle()
+    private void OnPointerPressed(
+        object? sender,
+        PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            Show();
+
+            TopLevel.GetTopLevel(this)?.BeginMoveDrag(e);
+        }
+    }
+
+
+    // -------------------------
+    // Animation
+    // -------------------------
+
+    private void Animate()
     {
         double difference = _targetSize - _currentSize;
 
@@ -76,28 +181,31 @@ public partial class MainWindow : Window
         }
         else
         {
-            _currentSize += difference * 0.2;
+            _currentSize += difference * AnimationSpeed;
         }
 
-        DockCircle.Width = _currentSize;
-        DockCircle.Height = _currentSize;
-        DockCircle.CornerRadius = new CornerRadius(_currentSize / 2);
+        Circle.Width = _currentSize;
+        Circle.Height = _currentSize;
+
+        Circle.CornerRadius = new CornerRadius(_currentSize / 2);
     }
 
-    private void OnPointerPressed(
-        object? sender,
-        PointerPressedEventArgs e)
+
+    // -------------------------
+    // Apply settings
+    // -------------------------
+
+    private void ApplySettings()
     {
-        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        Circle.Background = CircleColor;
+
+        Icon.Width = IconSize;
+        Icon.Height = IconSize;
+
+        if (!string.IsNullOrWhiteSpace(IconPath))
         {
-            _hideTimer.Stop();
-            _isPointerInside = true;
-
-            DockIcon.Opacity = 1;
-            _targetSize = 64;
-            _animationTimer.Start();
-
-            BeginMoveDrag(e);
+            Icon.Source = new Avalonia.Media.Imaging.Bitmap(
+                IconPath);
         }
     }
 }
