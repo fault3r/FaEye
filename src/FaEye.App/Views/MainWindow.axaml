@@ -1,11 +1,22 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-        x:Class="FaEye.App.Views.MainWindow"
-        Title="MainWindow">
 
-  Welcome to Avalonia!
-  
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:eye="using:FaEye.App.Controls.Eye"
+    mc:Ignorable="d"
+    x:Class="FaEye.App.Views.MainWindow"
+    Title="Fa-Eye"
+    Width="64"
+    Height="64"
+    CanResize="False"
+    Topmost="True"
+    ShowInTaskbar="False"
+    WindowDecorations="None"
+    WindowStartupLocation="CenterScreen"
+    Background="Transparent">    
+
+    <eye:EyeControl />
+
 </Window>

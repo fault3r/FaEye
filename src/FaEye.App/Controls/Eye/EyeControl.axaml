@@ -1,0 +1,34 @@
+
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="FaEye.App.Controls.Eye.EyeControl"
+    Width="64"
+    Height="64"
+    PointerEntered="OnPointerEntered"
+    PointerExited="OnPointerExited"
+    PointerPressed="OnPointerPressed"
+    PointerReleased="OnPointerReleased">
+
+    <Grid>
+        <Border
+            x:Name="CircleBorder"
+            Width="64"
+            Height="64"
+            CornerRadius="50"
+            Background="#66777777"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center">
+
+            <Image
+                x:Name="EyeImage"
+                Source="avares://FaEye.App/Assets/fa-eye.png"
+                Width="42"
+                Height="42"
+                Stretch="Uniform"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"/>
+        </Border>
+    </Grid>
+
+</UserControl>

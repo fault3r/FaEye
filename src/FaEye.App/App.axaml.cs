@@ -4,10 +4,11 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using FaEye.App.ViewModels;
 using FaEye.App.Views;
+using FaEye.Core.Eye;
 
 namespace FaEye.App;
 
-public partial class App : Application
+public partial class App : Avalonia.Application
 {
     public override void Initialize()
     {
@@ -18,9 +19,13 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            var settings = new EyeSettings();
+
+            var eyeViewModel = new EyeViewModel(settings);
+
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(),
+                DataContext = eyeViewModel
             };
         }
 
