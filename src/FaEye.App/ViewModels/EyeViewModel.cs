@@ -20,6 +20,14 @@ public partial class EyeViewModel : ViewModelBase, IDisposable
         _controller.StateChanged += HandleStateChanged;
     }
 
+    private void HandleStateChanged(EyeState state)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            State = state;
+        });
+    }
+
     public void OnPointerEntered()
     {
         _controller.Show();
@@ -38,14 +46,6 @@ public partial class EyeViewModel : ViewModelBase, IDisposable
     public void EndDragging()
     {
         _controller.EndDragging();
-    }
-
-    private void HandleStateChanged(EyeState state)
-    {
-        Dispatcher.UIThread.Post(() =>
-        {
-            State = state;
-        });
     }
 
     public void Dispose()

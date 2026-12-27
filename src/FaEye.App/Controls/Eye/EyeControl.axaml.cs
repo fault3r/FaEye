@@ -17,21 +17,17 @@ public partial class EyeControl : UserControl
     {
         InitializeComponent();
 
-        DataContextChanged += OnDataContextChanged;
-    }
-
-    private void OnDataContextChanged(object? sender, EventArgs e)
-    {
-        if (_viewModel is not null)
-            _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
-
-        _viewModel = DataContext as EyeViewModel;
-
-        if (_viewModel is not null)
+        DataContextChanged += (_, _) =>
         {
+            _viewModel = DataContext as EyeViewModel;
+
+            if (_viewModel is null)
+                return;
+
             _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+
             UpdateAppearance(_viewModel.State);
-        }
+        };
     }
 
     private void OnViewModelPropertyChanged(
