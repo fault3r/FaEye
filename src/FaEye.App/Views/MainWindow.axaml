@@ -1,27 +1,11 @@
-<UserControl
-    xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    x:Class="FaEye.App.Controls.FloatingCircle">
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="FaEye.App.Views.MainWindow"
+        Title="MainWindow">
 
-    <Grid>
-        <Border
-            x:Name="Circle"
-            Width="54"
-            Height="54"
-            CornerRadius="100"
-            Background="#66777777"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center">
-
-            <Image
-                x:Name="Icon"
-                Stretch="Uniform"
-                Width="40"
-                Height="40"
-                Opacity="0"
-                IsHitTestVisible="False"/>
-
-        </Border>
-    </Grid>
-
-</UserControl>
+  Welcome to Avalonia!
+  
+</Window>

@@ -1,0 +1,39 @@
+.
+├── FaEye.slnx
+├── readme.md
+├── src
+│   ├── FaEye.App
+│   │   ├── App.axaml
+│   │   ├── App.axaml.cs
+│   │   ├── app.manifest
+│   │   ├── Assets
+│   │   ├── bin
+│   │   ├── Controls
+│   │   ├── FaEye.App.csproj
+│   │   ├── Models
+│   │   ├── obj
+│   │   ├── Program.cs
+│   │   ├── ViewLocator.cs
+│   │   ├── ViewModels
+│   │   └── Views
+│   ├── FaEye.Application
+│   │   ├── Abstractions
+│   │   ├── bin
+│   │   ├── Eye
+│   │   ├── FaEye.Application.csproj
+│   │   └── obj
+│   ├── FaEye.Core
+│   │   ├── bin
+│   │   ├── Common
+│   │   ├── Eye
+│   │   ├── FaEye.Core.csproj
+│   │   └── obj
+│   └── FaEye.Infrastructure
+│       ├── bin
+│       ├── FaEye.Infrastructure.csproj
+│       ├── obj
+│       ├── Platform
+│       └── Settings
+└── tree
+
+25 directories, 12 files
