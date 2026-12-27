@@ -7,33 +7,71 @@
 │   │   ├── App.axaml.cs
 │   │   ├── app.manifest
 │   │   ├── Assets
+│   │   │   ├── avalonia-logo.ico
+│   │   │   └── fa-eye.png
 │   │   ├── bin
+│   │   │   └── Debug
 │   │   ├── Controls
+│   │   │   └── Eye
 │   │   ├── FaEye.App.csproj
 │   │   ├── Models
 │   │   ├── obj
+│   │   │   ├── Debug
+│   │   │   ├── FaEye.App.csproj.nuget.dgspec.json
+│   │   │   ├── FaEye.App.csproj.nuget.g.props
+│   │   │   ├── FaEye.App.csproj.nuget.g.targets
+│   │   │   ├── project.assets.json
+│   │   │   └── project.nuget.cache
 │   │   ├── Program.cs
 │   │   ├── ViewLocator.cs
 │   │   ├── ViewModels
+│   │   │   ├── MainViewModel.cs
+│   │   │   └── ViewModelBase.cs
 │   │   └── Views
+│   │       ├── MainWindow.axaml
+│   │       └── MainWindow.axaml.cs
 │   ├── FaEye.Application
 │   │   ├── Abstractions
 │   │   ├── bin
+│   │   │   └── Debug
 │   │   ├── Eye
 │   │   ├── FaEye.Application.csproj
 │   │   └── obj
+│   │       ├── Debug
+│   │       ├── FaEye.Application.csproj.nuget.dgspec.json
+│   │       ├── FaEye.Application.csproj.nuget.g.props
+│   │       ├── FaEye.Application.csproj.nuget.g.targets
+│   │       ├── project.assets.json
+│   │       └── project.nuget.cache
 │   ├── FaEye.Core
 │   │   ├── bin
+│   │   │   └── Debug
 │   │   ├── Common
 │   │   ├── Eye
+│   │   │   ├── EyeSettings.cs
+│   │   │   └── EyeState.cs
 │   │   ├── FaEye.Core.csproj
 │   │   └── obj
+│   │       ├── Debug
+│   │       ├── FaEye.Core.csproj.nuget.dgspec.json
+│   │       ├── FaEye.Core.csproj.nuget.g.props
+│   │       ├── FaEye.Core.csproj.nuget.g.targets
+│   │       ├── project.assets.json
+│   │       └── project.nuget.cache
 │   └── FaEye.Infrastructure
 │       ├── bin
+│       │   └── Debug
 │       ├── FaEye.Infrastructure.csproj
 │       ├── obj
+│       │   ├── Debug
+│       │   ├── FaEye.Infrastructure.csproj.nuget.dgspec.json
+│       │   ├── FaEye.Infrastructure.csproj.nuget.g.props
+│       │   ├── FaEye.Infrastructure.csproj.nuget.g.targets
+│       │   ├── project.assets.json
+│       │   └── project.nuget.cache
 │       ├── Platform
+│       │   └── Linux
 │       └── Settings
 └── tree
 
-25 directories, 12 files
+35 directories, 40 files
