@@ -9,14 +9,14 @@ namespace FaEye.App.ViewModels;
 
 public partial class EyeViewModel : ViewModelBase, IDisposable
 {
-    private readonly EyeApplication _eye;
+    private readonly EyeApplication _eyeApplication;
     public EyeSettings Settings { get; }
 
 
     [ObservableProperty]
     private EyeState state = EyeState.Visible;
 
-    public event Action<double, double>? RotationRequested;
+    public event Action<double>? RotationRequested;
 
     public EyeViewModel(EyeSettings settings)
     {
@@ -24,17 +24,17 @@ public partial class EyeViewModel : ViewModelBase, IDisposable
 
         Settings = settings;
 
-        _eye = new EyeApplication(settings);
-        _eye.StateChanged += HandleStateChanged;
+        _eyeApplication = new EyeApplication(settings);
+        _eyeApplication.StateChanged += HandleStateChanged;
 
-        _eye.RotationRequested += HandleRotationRequested;
+        _eyeApplication.RotationRequested += HandleRotationRequested;
     }
 
-    private void HandleRotationRequested(double angle, double duration)
+    private void HandleRotationRequested(double angle)
     {
-        RotationRequested?.Invoke(angle, duration);
+        RotationRequested?.Invoke(angle);
     }
-
+    
     private void HandleStateChanged(EyeState state)
     {
         Dispatcher.UIThread.Post(() =>
@@ -45,33 +45,33 @@ public partial class EyeViewModel : ViewModelBase, IDisposable
 
     public void OnPointerEntered()
     {
-        _eye.Show();
+        _eyeApplication.Show();
     }
 
     public void OnPointerExited()
     {
-        _eye.StartDimTimer();
+        _eyeApplication.StartDimTimer();
     }
 
     public void BeginDragging()
     {
-        _eye.BeginDragging();
+        _eyeApplication.BeginDragging();
     }
 
     public void EndDragging()
     {
-        _eye.EndDragging();
+        _eyeApplication.EndDragging();
     }
 
     public void OnClick()
     {
-        _eye.Click();
+        _eyeApplication.Click();
     }
 
     public void Dispose()
     {
-        _eye.StateChanged -= HandleStateChanged;
-        _eye.RotationRequested -= HandleRotationRequested;
-        _eye.Dispose();
+        _eyeApplication.StateChanged -= HandleStateChanged;
+        _eyeApplication.RotationRequested -= HandleRotationRequested;
+        _eyeApplication.Dispose();
     }
 }

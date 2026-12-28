@@ -25,7 +25,8 @@ public sealed class EyeApplication : IDisposable
     public EyeState State { get; private set; }
 
     public event Action<EyeState>? StateChanged;
-    public event Action<double, double>? RotationRequested;
+
+    public event Action<double>? RotationRequested;
 
     private void SetState(EyeState state)
     {
@@ -133,8 +134,7 @@ public sealed class EyeApplication : IDisposable
         ThrowIfDisposed();
 
         RotationRequested?.Invoke(
-            _settings.ClickRotationAngle,
-            _settings.ClickRotationDuration);
+            _settings.ClickRotationAngle);
     }
 
     public void Dispose()
@@ -145,6 +145,7 @@ public sealed class EyeApplication : IDisposable
         _disposed = true;
         CancelDimTimer();
         StateChanged = null;
+        RotationRequested = null;
     }
 
     private void ThrowIfDisposed()
