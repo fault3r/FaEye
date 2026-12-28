@@ -26,7 +26,6 @@ public partial class EyeViewModel : ViewModelBase, IDisposable
 
         _eyeApplication = new EyeApplication(settings);
         _eyeApplication.StateChanged += HandleStateChanged;
-
         _eyeApplication.RotationRequested += HandleRotationRequested;
     }
 

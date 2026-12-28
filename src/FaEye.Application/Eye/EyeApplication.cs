@@ -8,10 +8,12 @@ namespace FaEye.Application.Eye;
 
 public sealed class EyeApplication : IDisposable
 {
+    public EyeState State { get; private set; }
+
     private readonly EyeSettings _settings;
 
-    private CancellationTokenSource? _dim;
-    private bool _disposed;
+    private CancellationTokenSource? dim;
+    private bool disposed;
 
     public EyeApplication(EyeSettings settings)
     {
@@ -22,10 +24,7 @@ public sealed class EyeApplication : IDisposable
         State = EyeState.Visible;
     }
 
-    public EyeState State { get; private set; }
-
     public event Action<EyeState>? StateChanged;
-
     public event Action<double>? RotationRequested;
 
     private void SetState(EyeState state)
@@ -86,15 +85,15 @@ public sealed class EyeApplication : IDisposable
             return;
 
         var cancellation = new CancellationTokenSource();
-        _dim = cancellation;
+        dim = cancellation;
 
         _ = DimAfterDelayAsync(cancellation);
     }
 
     public void CancelDimTimer()
     {
-        var cancellation = _dim;
-        _dim = null;
+        var cancellation = dim;
+        dim = null;
 
         cancellation?.Cancel();
     }
@@ -109,7 +108,7 @@ public sealed class EyeApplication : IDisposable
                 cancellation.Token
             );
 
-            if (!_disposed
+            if (!disposed
                 && !cancellation.IsCancellationRequested
                 && State != EyeState.Dragging)
             {
@@ -122,8 +121,8 @@ public sealed class EyeApplication : IDisposable
         }
         finally
         {
-            if (ReferenceEquals(_dim, cancellation))
-                _dim = null;
+            if (ReferenceEquals(dim, cancellation))
+                dim = null;
 
             cancellation.Dispose();
         }
@@ -139,15 +138,15 @@ public sealed class EyeApplication : IDisposable
 
     public void Dispose()
     {
-        if (_disposed)
+        if (disposed)
             return;
 
-        _disposed = true;
+        disposed = true;
         CancelDimTimer();
         StateChanged = null;
         RotationRequested = null;
     }
 
     private void ThrowIfDisposed()
-        => ObjectDisposedException.ThrowIf(_disposed, this);
+        => ObjectDisposedException.ThrowIf(disposed, this);
 }
