@@ -6,14 +6,14 @@ using FaEye.Core.Eye;
 
 namespace FaEye.Application.Eye;
 
-public sealed class EyeController : IDisposable
+public sealed class EyeApplication : IDisposable
 {
     private readonly EyeSettings _settings;
 
     private CancellationTokenSource? _dim;
     private bool _disposed;
 
-    public EyeController(EyeSettings settings)
+    public EyeApplication(EyeSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
@@ -25,6 +25,7 @@ public sealed class EyeController : IDisposable
     public EyeState State { get; private set; }
 
     public event Action<EyeState>? StateChanged;
+    public event Action<double, double>? RotationRequested;
 
     private void SetState(EyeState state)
     {
@@ -125,6 +126,15 @@ public sealed class EyeController : IDisposable
 
             cancellation.Dispose();
         }
+    }
+
+    public void Click()
+    {
+        ThrowIfDisposed();
+
+        RotationRequested?.Invoke(
+            _settings.ClickRotationAngle,
+            _settings.ClickRotationDuration);
     }
 
     public void Dispose()

@@ -9,15 +9,30 @@ namespace FaEye.App.ViewModels;
 
 public partial class EyeViewModel : ViewModelBase, IDisposable
 {
-    private readonly EyeController _controller;
+    private readonly EyeApplication _eye;
+    public EyeSettings Settings { get; }
+
 
     [ObservableProperty]
     private EyeState state = EyeState.Visible;
 
+    public event Action<double, double>? RotationRequested;
+
     public EyeViewModel(EyeSettings settings)
     {
-        _controller = new EyeController(settings);
-        _controller.StateChanged += HandleStateChanged;
+        ArgumentNullException.ThrowIfNull(settings);
+
+        Settings = settings;
+
+        _eye = new EyeApplication(settings);
+        _eye.StateChanged += HandleStateChanged;
+
+        _eye.RotationRequested += HandleRotationRequested;
+    }
+
+    private void HandleRotationRequested(double angle, double duration)
+    {
+        RotationRequested?.Invoke(angle, duration);
     }
 
     private void HandleStateChanged(EyeState state)
@@ -30,27 +45,33 @@ public partial class EyeViewModel : ViewModelBase, IDisposable
 
     public void OnPointerEntered()
     {
-        _controller.Show();
+        _eye.Show();
     }
 
     public void OnPointerExited()
     {
-        _controller.StartDimTimer();
+        _eye.StartDimTimer();
     }
 
     public void BeginDragging()
     {
-        _controller.BeginDragging();
+        _eye.BeginDragging();
     }
 
     public void EndDragging()
     {
-        _controller.EndDragging();
+        _eye.EndDragging();
+    }
+
+    public void OnClick()
+    {
+        _eye.Click();
     }
 
     public void Dispose()
     {
-        _controller.StateChanged -= HandleStateChanged;
-        _controller.Dispose();
+        _eye.StateChanged -= HandleStateChanged;
+        _eye.RotationRequested -= HandleRotationRequested;
+        _eye.Dispose();
     }
 }

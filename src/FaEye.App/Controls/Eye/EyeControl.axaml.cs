@@ -24,18 +24,18 @@ public partial class EyeControl : UserControl
             if (_viewModel is null)
                 return;
 
-            _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+            _viewModel.PropertyChanged += OnPropertyChanged;
 
             UpdateAppearance(_viewModel.State);
         };
     }
 
-    private void OnViewModelPropertyChanged(
+    private void OnPropertyChanged(
         object? sender,
         PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(EyeViewModel.State) &&
-            _viewModel is not null)
+        if (e.PropertyName == nameof(EyeViewModel.State)
+            && _viewModel is not null)
         {
             UpdateAppearance(_viewModel.State);
         }
@@ -43,13 +43,25 @@ public partial class EyeControl : UserControl
 
     private void UpdateAppearance(EyeState state)
     {
+        if (_viewModel is null)
+            return;
+
+        var settings = _viewModel.Settings;
         bool dimmed = state == EyeState.Dimmed;
 
-        CircleBorder.Width = dimmed ? 54 : 64;
-        CircleBorder.Height = dimmed ? 54 : 64;
+        CircleBorder.Width = dimmed
+            ? settings.DimSize
+            : settings.Size;
+
+        CircleBorder.Height = dimmed
+            ? settings.DimSize
+            : settings.Size;
+
+        CircleBorder.Opacity = dimmed
+            ? settings.DimOpacity
+            : settings.Opacity;
 
         EyeImage.IsVisible = !dimmed;
-        CircleBorder.Opacity = dimmed ? 0.3 : 1.0;
     }
 
     private void OnPointerEntered(
