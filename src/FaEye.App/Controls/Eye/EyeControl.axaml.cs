@@ -18,9 +18,6 @@ public partial class EyeControl : UserControl
     private EyeViewModel? _viewModel;
     private double _rotationAngle;
 
-    private bool _isAttached;
-    private bool _isSubscribed;
-
     public EyeControl()
     {
         InitializeComponent();
@@ -30,63 +27,22 @@ public partial class EyeControl : UserControl
 
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
-        DetachViewModel();
+        if (_viewModel is not null)
+        {
+            _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+            _viewModel.RotationRequested -= OnRotationRequested;
+        }
 
         _viewModel = DataContext as EyeViewModel;
 
         if (_viewModel is null)
             return;
 
-        ConfigureRotation(_viewModel.Settings.ClickRotationDuration);
-        UpdateAppearance(_viewModel.State);
-
-        if (_isAttached)
-            AttachViewModel();
-    }
-
-    private void AttachViewModel()
-    {
-        if (_viewModel is null || _isSubscribed)
-            return;
-
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         _viewModel.RotationRequested += OnRotationRequested;
 
-        _isSubscribed = true;
-    }
-
-    private void DetachViewModel()
-    {
-        if (_viewModel is null || !_isSubscribed)
-            return;
-
-        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
-        _viewModel.RotationRequested -= OnRotationRequested;
-
-        _isSubscribed = false;
-    }
-
-    protected override void OnAttachedToVisualTree(
-        VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-
-        _isAttached = true;
-
-        AttachViewModel();
-
-        if (_viewModel is not null)
-            UpdateAppearance(_viewModel.State);
-    }
-
-    protected override void OnDetachedFromVisualTree(
-        VisualTreeAttachmentEventArgs e)
-    {
-        _isAttached = false;
-
-        DetachViewModel();
-
-        base.OnDetachedFromVisualTree(e);
+        ConfigureRotation(_viewModel.Settings.ClickRotationDuration);
+        UpdateAppearance(_viewModel.State);
     }
 
     private void OnRotationRequested(double angle)
@@ -131,13 +87,8 @@ public partial class EyeControl : UserControl
         var settings = _viewModel.Settings;
         bool dimmed = state == EyeState.Dimmed;
 
-        CircleBorder.Width = dimmed
-            ? settings.DimSize
-            : settings.Size;
-
-        CircleBorder.Height = dimmed
-            ? settings.DimSize
-            : settings.Size;
+        CircleBorder.Width = dimmed ? settings.DimSize : settings.Size;
+        CircleBorder.Height = dimmed ? settings.DimSize : settings.Size;
 
         EyeImage.IsVisible = !dimmed;
 
@@ -147,18 +98,12 @@ public partial class EyeControl : UserControl
     }
 
     private void OnPointerEntered(object? sender, PointerEventArgs e)
-    {
-        _viewModel?.OnPointerEntered();
-    }
+        => _viewModel?.OnPointerEntered();
 
     private void OnPointerExited(object? sender, PointerEventArgs e)
-    {
-        _viewModel?.OnPointerExited();
-    }
+        => _viewModel?.OnPointerExited();
 
-    private void OnPointerPressed(
-        object? sender,
-        PointerPressedEventArgs e)
+    private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
@@ -170,10 +115,6 @@ public partial class EyeControl : UserControl
         window?.BeginMoveDrag(e);
     }
 
-    private void OnPointerReleased(
-        object? sender,
-        PointerReleasedEventArgs e)
-    {
-        _viewModel?.EndDragging();
-    }
+    private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
+        => _viewModel?.EndDragging();
 }
