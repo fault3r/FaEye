@@ -2,9 +2,10 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using FaEye.App.Controls.Eye;
+using FaEye.App.ViewModels;
 using FaEye.App.Views;
-using FaEye.Core.Eye;
+using FaEye.Application.Eye;
+using FaEye.Infrastructure.Settings;
 
 namespace FaEye.App;
 
@@ -19,13 +20,32 @@ public partial class App : Avalonia.Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var settings = new EyeSettings();
+            var settingsStore = new JsonSettingsStore();
 
-            var eyeViewModel = new EyeViewModel(settings);
+            var settings = settingsStore
+                .LoadAsync()
+                .GetAwaiter()
+                .GetResult();
+
+            var eyeApplication = new EyeApplication(settings);
+
+            var eyeViewModel = new EyeViewModel(
+                eyeApplication,
+                settings);
 
             desktop.MainWindow = new MainWindow
             {
                 DataContext = eyeViewModel
+            };
+
+            desktop.Exit += (_, _) =>
+            {
+                settingsStore
+                    .SaveAsync(eyeViewModel.Settings)
+                    .GetAwaiter()
+                    .GetResult();
+
+                eyeViewModel.Dispose();
             };
         }
 

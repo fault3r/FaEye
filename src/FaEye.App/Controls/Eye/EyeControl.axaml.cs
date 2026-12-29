@@ -8,7 +8,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
-using FaEye.App.Controls.Eye;
+using FaEye.App.ViewModels;
 using FaEye.Core.Eye;
 
 namespace FaEye.App.Controls.Eye;
@@ -17,6 +17,9 @@ public partial class EyeControl : UserControl
 {
     private EyeViewModel? _viewModel;
     private double _rotationAngle;
+
+    private bool _isAttached;
+    private bool _isSubscribed;
 
     public EyeControl()
     {
@@ -27,23 +30,63 @@ public partial class EyeControl : UserControl
 
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
-        if (_viewModel is not null)
-        {
-            _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
-            _viewModel.RotationRequested -= OnRotationRequested;
-        }
+        DetachViewModel();
 
         _viewModel = DataContext as EyeViewModel;
 
+        if (_viewModel is null)
+            return;
+
+        ConfigureRotation(_viewModel.Settings.ClickRotationDuration);
+        UpdateAppearance(_viewModel.State);
+
+        if (_isAttached)
+            AttachViewModel();
+    }
+
+    private void AttachViewModel()
+    {
+        if (_viewModel is null || _isSubscribed)
+            return;
+
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        _viewModel.RotationRequested += OnRotationRequested;
+
+        _isSubscribed = true;
+    }
+
+    private void DetachViewModel()
+    {
+        if (_viewModel is null || !_isSubscribed)
+            return;
+
+        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        _viewModel.RotationRequested -= OnRotationRequested;
+
+        _isSubscribed = false;
+    }
+
+    protected override void OnAttachedToVisualTree(
+        VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        _isAttached = true;
+
+        AttachViewModel();
+
         if (_viewModel is not null)
-        {
-            _viewModel.PropertyChanged += OnViewModelPropertyChanged;
-            _viewModel.RotationRequested += OnRotationRequested;
-
-            ConfigureRotation(_viewModel.Settings.ClickRotationDuration);
-
             UpdateAppearance(_viewModel.State);
-        }
+    }
+
+    protected override void OnDetachedFromVisualTree(
+        VisualTreeAttachmentEventArgs e)
+    {
+        _isAttached = false;
+
+        DetachViewModel();
+
+        base.OnDetachedFromVisualTree(e);
     }
 
     private void OnRotationRequested(double angle)
@@ -132,17 +175,5 @@ public partial class EyeControl : UserControl
         PointerReleasedEventArgs e)
     {
         _viewModel?.EndDragging();
-    }
-
-    protected override void OnDetachedFromVisualTree(
-        Avalonia.VisualTreeAttachmentEventArgs e)
-    {
-        if (_viewModel is not null)
-        {
-            _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
-            _viewModel.RotationRequested -= OnRotationRequested;
-        }
-
-        base.OnDetachedFromVisualTree(e);
     }
 }

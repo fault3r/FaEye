@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../FaEye.Application/FaEye.Application.csproj" />
+    <ProjectReference Include="../FaEye.Core/FaEye.Core.csproj" />
+  </ItemGroup>
+
 </Project>

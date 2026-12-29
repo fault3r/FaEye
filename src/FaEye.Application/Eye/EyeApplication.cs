@@ -12,8 +12,8 @@ public sealed class EyeApplication : IDisposable
 
     private readonly EyeSettings _settings;
 
-    private CancellationTokenSource? dim;
-    private bool disposed;
+    private CancellationTokenSource? _dimCancellation;
+    private bool _disposed;
 
     public EyeApplication(EyeSettings settings)
     {
@@ -38,7 +38,7 @@ public sealed class EyeApplication : IDisposable
 
     public void Show()
     {
-        ThrowIfDisposed();
+        ThrowIf_disposed();
 
         CancelDimTimer();
 
@@ -47,7 +47,7 @@ public sealed class EyeApplication : IDisposable
 
     public void Dim()
     {
-        ThrowIfDisposed();
+        ThrowIf_disposed();
 
         CancelDimTimer();
 
@@ -59,7 +59,7 @@ public sealed class EyeApplication : IDisposable
 
     public void BeginDragging()
     {
-        ThrowIfDisposed();
+        ThrowIf_disposed();
 
         CancelDimTimer();
 
@@ -68,7 +68,7 @@ public sealed class EyeApplication : IDisposable
 
     public void EndDragging()
     {
-        ThrowIfDisposed();
+        ThrowIf_disposed();
 
         SetState(EyeState.Visible);
 
@@ -77,7 +77,7 @@ public sealed class EyeApplication : IDisposable
 
     public void StartDimTimer()
     {
-        ThrowIfDisposed();
+        ThrowIf_disposed();
 
         CancelDimTimer();
 
@@ -85,15 +85,15 @@ public sealed class EyeApplication : IDisposable
             return;
 
         var cancellation = new CancellationTokenSource();
-        dim = cancellation;
+        _dimCancellation = cancellation;
 
         _ = DimAfterDelayAsync(cancellation);
     }
 
     public void CancelDimTimer()
     {
-        var cancellation = dim;
-        dim = null;
+        var cancellation = _dimCancellation;
+        _dimCancellation = null;
 
         cancellation?.Cancel();
     }
@@ -108,7 +108,7 @@ public sealed class EyeApplication : IDisposable
                 cancellation.Token
             );
 
-            if (!disposed
+            if (!_disposed
                 && !cancellation.IsCancellationRequested
                 && State != EyeState.Dragging)
             {
@@ -121,8 +121,8 @@ public sealed class EyeApplication : IDisposable
         }
         finally
         {
-            if (ReferenceEquals(dim, cancellation))
-                dim = null;
+            if (ReferenceEquals(_dimCancellation, cancellation))
+                _dimCancellation = null;
 
             cancellation.Dispose();
         }
@@ -130,7 +130,7 @@ public sealed class EyeApplication : IDisposable
 
     public void Click()
     {
-        ThrowIfDisposed();
+        ThrowIf_disposed();
 
         RotationRequested?.Invoke(
             _settings.ClickRotationAngle);
@@ -138,15 +138,15 @@ public sealed class EyeApplication : IDisposable
 
     public void Dispose()
     {
-        if (disposed)
+        if (_disposed)
             return;
 
-        disposed = true;
+        _disposed = true;
         CancelDimTimer();
         StateChanged = null;
         RotationRequested = null;
     }
 
-    private void ThrowIfDisposed()
-        => ObjectDisposedException.ThrowIf(disposed, this);
+    private void ThrowIf_disposed()
+        => ObjectDisposedException.ThrowIf(_disposed, this);
 }

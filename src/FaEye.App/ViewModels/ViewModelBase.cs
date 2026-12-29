@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace FaEye.App.Controls.Eye;
+namespace FaEye.App.ViewModels;
 
 public abstract class ViewModelBase : ObservableObject
 {

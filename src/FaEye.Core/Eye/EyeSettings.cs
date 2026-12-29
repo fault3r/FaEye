@@ -28,4 +28,34 @@ public sealed class EyeSettings
     public double ClickRotationAngle { get; set; } = 360;
 
     public double ClickRotationDuration { get; set; } = 350;
+
+    public void Validate()
+    {
+        if (Size <= 0)
+            throw new ArgumentOutOfRangeException(nameof(Size));
+
+        if (DimSize <= 0)
+            throw new ArgumentOutOfRangeException(nameof(DimSize));
+
+        if (IconSize <= 0)
+            throw new ArgumentOutOfRangeException(nameof(IconSize));
+
+        if (Opacity is < 0 or > 1)
+            throw new ArgumentOutOfRangeException(nameof(Opacity));
+
+        if (DimOpacity is < 0 or > 1)
+            throw new ArgumentOutOfRangeException(nameof(DimOpacity));
+
+        if (DimDelay < 0)
+            throw new ArgumentOutOfRangeException(nameof(DimDelay));
+
+        if (AnimationDuration <= 0)
+            throw new ArgumentOutOfRangeException(nameof(AnimationDuration));
+
+        if (ClickRotationAngle < -360)
+            throw new ArgumentOutOfRangeException(nameof(ClickRotationAngle));
+
+        if (ClickRotationDuration <= 0)
+            throw new ArgumentOutOfRangeException(nameof(ClickRotationDuration));
+    }
 }
