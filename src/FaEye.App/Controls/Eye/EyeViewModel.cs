@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using FaEye.Application.Eye;
 using FaEye.Core.Eye;
 
-namespace FaEye.App.ViewModels;
+namespace FaEye.App.Controls.Eye;
 
 public partial class EyeViewModel : ViewModelBase, IDisposable
 {

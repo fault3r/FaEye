@@ -42,9 +42,9 @@ FaEye/
 ├── src/
 │   │
 │   ├── FaEye.Core/
-│   │   ├── Floating/
-│   │   │   ├── FloatingCircleSettings.cs
-│   │   │   └── FloatingCircleState.cs
+│   │   ├── Eye/
+│   │   │   ├── EyeSettings.cs
+│   │   │   └── EyeState.cs
 │   │   │
 │   │   └── Common/
 │   │
@@ -53,8 +53,8 @@ FaEye/
 │   │   │   ├── ISettingsStore.cs
 │   │   │   └── IWindowService.cs
 │   │   │
-│   │   └── Floating/
-│   │       └── FloatingCircleController.cs
+│   │   └── Eye/
+│   │       └── EyeApplication.cs  // instead EyeController with same code
 │   │
 │   ├── FaEye.Infrastructure/
 │   │   ├── Settings/
@@ -66,16 +66,17 @@ FaEye/
 │   │
 │   └── FaEye.App/
 │       ├── Controls/
-│       │   └── FloatingCircle/
-│       │       ├── FloatingCircle.axaml
-│       │       ├── FloatingCircle.axaml.cs
-│       │       └── FloatingCircleViewModel.cs
+│       │   └── Eye/
+│       │       ├── EyeControl.axaml
+│       │       ├── EyeControl.axaml.cs
+│       │       └── FEyeViewModel.cs
 │       │
 │       ├── Views/
 │       │   └── MainWindow.axaml
+│       │   └── MainWindow.axaml.cs
 │       │
 │       ├── ViewModels/
-│       │   └── MainWindowViewModel.cs
+│       │   └── ViewModelBase.cs
 │       │
 │       ├── Assets/
 │       ├── App.axaml

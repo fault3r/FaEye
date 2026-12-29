@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using FaEye.App.ViewModels;
+using FaEye.App.Controls.Eye;
 
 namespace FaEye.App;
 

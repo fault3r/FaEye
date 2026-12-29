@@ -2,7 +2,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using FaEye.App.ViewModels;
+using FaEye.App.Controls.Eye;
 using FaEye.App.Views;
 using FaEye.Core.Eye;
 

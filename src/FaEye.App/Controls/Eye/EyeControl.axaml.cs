@@ -8,7 +8,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
-using FaEye.App.ViewModels;
+using FaEye.App.Controls.Eye;
 using FaEye.Core.Eye;
 
 namespace FaEye.App.Controls.Eye;
