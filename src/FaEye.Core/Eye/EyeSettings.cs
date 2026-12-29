@@ -23,7 +23,7 @@ public sealed class EyeSettings
 
     public double AnimationDuration { get; set; } = 200;
 
-    public string? IconPath { get; set; }
+    public string? IconPath { get; set; } = null;
 
     public double ClickRotationAngle { get; set; } = 360;
 
