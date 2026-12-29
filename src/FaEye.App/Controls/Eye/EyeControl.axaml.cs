@@ -118,6 +118,7 @@ public partial class EyeControl : UserControl
         _pressPosition = window.Position;
 
         _viewModel?.BeginDragging();
+        _viewModel?.OnClick(); //we are here!
 
         window.BeginMoveDrag(e);
     }

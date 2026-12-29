@@ -26,7 +26,7 @@ public partial class EyeViewModel : ViewModelBase, IDisposable
         State = _eyeApplication.State;
 
         _eyeApplication.StateChanged += HandleStateChanged;
-        _eyeApplication.RotationRequested += HandleRotationRequested;
+        _eyeApplication.ClickRotationRequested += HandleClickRotationRequested;
     }
 
     private void HandleStateChanged(EyeState state)
@@ -37,7 +37,7 @@ public partial class EyeViewModel : ViewModelBase, IDisposable
         });
     }
 
-    private void HandleRotationRequested(double angle)
+    private void HandleClickRotationRequested(double angle)
     {
         RotationRequested?.Invoke(angle);
     }
@@ -46,13 +46,13 @@ public partial class EyeViewModel : ViewModelBase, IDisposable
         => _eyeApplication.Show();
 
     public void OnPointerExited()
-        => _eyeApplication.StartDimTimer();
+        => _eyeApplication.ScheduleDim();
 
     public void BeginDragging()
-        => _eyeApplication.BeginDragging();
+        => _eyeApplication.Drag();
 
     public void EndDragging()
-        => _eyeApplication.EndDragging();
+        => _eyeApplication.Show();
 
     public void OnClick()
         => _eyeApplication.Click();
@@ -60,7 +60,7 @@ public partial class EyeViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         _eyeApplication.StateChanged -= HandleStateChanged;
-        _eyeApplication.RotationRequested -= HandleRotationRequested;
+        _eyeApplication.ClickRotationRequested -= HandleClickRotationRequested;
 
         _eyeApplication.Dispose();
     }
