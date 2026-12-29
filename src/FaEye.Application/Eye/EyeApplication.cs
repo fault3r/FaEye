@@ -10,7 +10,8 @@ public sealed class EyeApplication : IDisposable
 {
     public EyeState State { get; private set; }
 
-    private readonly EyeSettings _settings;
+    private EyeSettings _settings;
+    public EyeSettings Settings => _settings;
 
     private CancellationTokenSource? _dimCancellation;
     private bool _disposed;
@@ -20,7 +21,6 @@ public sealed class EyeApplication : IDisposable
         ArgumentNullException.ThrowIfNull(settings);
 
         _settings = settings;
-
         State = EyeState.Visible;
     }
 
@@ -131,6 +131,9 @@ public sealed class EyeApplication : IDisposable
     public void Click()
     {
         ThrowIf_disposed();
+
+        if (State == EyeState.Dragging)
+            return;
 
         RotationRequested?.Invoke(
             _settings.ClickRotationAngle);

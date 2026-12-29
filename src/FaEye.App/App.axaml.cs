@@ -29,9 +29,7 @@ public partial class App : Avalonia.Application
 
             var eyeApplication = new EyeApplication(settings);
 
-            var eyeViewModel = new EyeViewModel(
-                eyeApplication,
-                settings);
+            var eyeViewModel = new EyeViewModel(eyeApplication);
 
             desktop.MainWindow = new MainWindow
             {
@@ -41,7 +39,7 @@ public partial class App : Avalonia.Application
             desktop.Exit += (_, _) =>
             {
                 settingsStore
-                    .SaveAsync(eyeViewModel.Settings)
+                    .SaveAsync(eyeApplication.Settings)
                     .GetAwaiter()
                     .GetResult();
 

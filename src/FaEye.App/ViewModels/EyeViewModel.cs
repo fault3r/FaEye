@@ -10,23 +10,18 @@ namespace FaEye.App.ViewModels;
 public partial class EyeViewModel : ViewModelBase, IDisposable
 {
     private readonly EyeApplication _eyeApplication;
-
-    public EyeSettings Settings { get; }
+    public EyeSettings Settings => _eyeApplication.Settings;
 
     [ObservableProperty]
     private EyeState state;
 
     public event Action<double>? RotationRequested;
 
-    public EyeViewModel(
-        EyeApplication eyeApplication,
-        EyeSettings settings)
+    public EyeViewModel(EyeApplication eyeApplication)        
     {
         ArgumentNullException.ThrowIfNull(eyeApplication);
-        ArgumentNullException.ThrowIfNull(settings);
 
         _eyeApplication = eyeApplication;
-        Settings = settings;
 
         State = _eyeApplication.State;
 

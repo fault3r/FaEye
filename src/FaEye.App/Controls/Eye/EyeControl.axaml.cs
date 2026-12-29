@@ -16,7 +16,9 @@ namespace FaEye.App.Controls.Eye;
 public partial class EyeControl : UserControl
 {
     private EyeViewModel? _viewModel;
+
     private double _rotationAngle;
+    private PixelPoint _pressPosition;
 
     public EyeControl()
     {
@@ -41,7 +43,7 @@ public partial class EyeControl : UserControl
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         _viewModel.RotationRequested += OnRotationRequested;
 
-        ConfigureRotation(_viewModel.Settings.ClickRotationDuration);
+        ConfigureRotation(_viewModel.Settings.AnimationDuration);
         UpdateAppearance(_viewModel.State);
     }
 
@@ -108,13 +110,32 @@ public partial class EyeControl : UserControl
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
-        _viewModel?.OnClick();
+        var window = TopLevel.GetTopLevel(this) as Window;
+
+        if (window is null)
+            return;
+
+        _pressPosition = window.Position;
+
         _viewModel?.BeginDragging();
 
-        var window = TopLevel.GetTopLevel(this) as Window;
-        window?.BeginMoveDrag(e);
+        window.BeginMoveDrag(e);
     }
 
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
-        => _viewModel?.EndDragging();
+    {
+        var window = TopLevel.GetTopLevel(this) as Window;
+
+        if (window is null)
+            return;
+
+        var currentPosition = window.Position;
+
+        var moved = currentPosition != _pressPosition;
+
+        _viewModel?.EndDragging();
+
+        if (!moved)
+            _viewModel?.OnClick();
+    }
 }
