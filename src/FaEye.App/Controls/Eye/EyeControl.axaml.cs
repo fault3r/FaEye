@@ -19,11 +19,6 @@ public partial class EyeControl : UserControl
 
     private double _targetAngle;
 
-    private Point _pressPosition;
-    private bool _isPressed;
-
-    private const double DragThreshold = 5;
-
     public EyeControl()
     {
         InitializeComponent();
@@ -58,9 +53,7 @@ public partial class EyeControl : UserControl
     {
         if (e.PropertyName == nameof(EyeViewModel.State)
             && _viewModel is not null)
-        {
             UpdateAppearance(_viewModel.State);
-        }
     }
 
     private void UpdateAppearance(EyeState state)
@@ -92,55 +85,28 @@ public partial class EyeControl : UserControl
     private void OnPointerExited(object? sender, PointerEventArgs e)
         => _viewModel?.OnPointerExited();
 
-    private void OnPointerPressed(
-        object? sender,
-        PointerPressedEventArgs e)
+    private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
-        _pressPosition = e.GetPosition(this);
-        _isPressed = true;
+        var window = TopLevel.GetTopLevel(this) as Window;
+
+        if (window is null)
+            return;
 
         _viewModel?.BeginDragging();
+        _viewModel?.OnClick(); //we are here!
+
+        window.BeginMoveDrag(e);
     }
 
-    private void OnPointerMoved(
-        object? sender,
-        PointerEventArgs e)
+    private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (!_isPressed)
+        var window = TopLevel.GetTopLevel(this) as Window;
+
+        if (window is null)
             return;
-
-        var currentPosition = e.GetPosition(this);
-
-        var delta = currentPosition - _pressPosition;
-
-        if (Math.Abs(delta.X) > DragThreshold ||
-            Math.Abs(delta.Y) > DragThreshold)
-        {
-            // User is moving the window.
-        }
-    }
-
-    private void OnPointerReleased(
-        object? sender,
-        PointerReleasedEventArgs e)
-    {
-        if (!_isPressed)
-            return;
-
-        _isPressed = false;
-
-        var releasePosition = e.GetPosition(this);
-        var delta = releasePosition - _pressPosition;
-
-        bool moved =
-            Math.Abs(delta.X) > DragThreshold ||
-            Math.Abs(delta.Y) > DragThreshold;
-
-        if (!moved)
-            _viewModel?.OnClick();
 
         _viewModel?.EndDragging();
     }
