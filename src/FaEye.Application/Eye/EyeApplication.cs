@@ -80,7 +80,7 @@ public sealed class EyeApplication : IDisposable
         var cancellation = new CancellationTokenSource();
         _dimCancellation = cancellation;
 
-        _ = DimAsync(cancellation);
+        _ = DimDelayAsync(cancellation);
     }
 
     public void CancelDim()
@@ -113,7 +113,7 @@ public sealed class EyeApplication : IDisposable
         ClickRotationRequested = null;
     }
 
-    private async Task DimAsync(
+    private async Task DimDelayAsync(
         CancellationTokenSource cancellation)
     {
         try

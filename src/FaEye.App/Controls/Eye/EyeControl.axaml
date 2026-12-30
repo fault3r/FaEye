@@ -14,7 +14,7 @@
 
     <Grid>
         <Border
-            x:Name="CircleBorder"
+            x:Name="EyeDim"
             Width="{Binding Settings.Size}"
             Height="{Binding Settings.Size}"
             CornerRadius="50"

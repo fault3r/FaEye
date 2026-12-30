@@ -9,26 +9,26 @@ namespace FaEye.App.ViewModels;
 
 public partial class EyeViewModel : ViewModelBase, IDisposable
 {
-    private readonly EyeApplication _eyeApplication;
-    public EyeSettings Settings => _eyeApplication.Settings;
+    private readonly EyeApplication _application;
+    public EyeSettings Settings => _application.Settings;
 
     [ObservableProperty]
     private EyeState state;
 
-    public event Action<double>? RotationRequested;
+    public event Action<double>? ClickRotationRequested;
 
-    public EyeViewModel(EyeApplication eyeApplication)        
+    public EyeViewModel(EyeApplication application)
     {
-        ArgumentNullException.ThrowIfNull(eyeApplication);
+        ArgumentNullException.ThrowIfNull(application);
 
-        _eyeApplication = eyeApplication;
+        _application = application;
 
-        State = _eyeApplication.State;
+        State = _application.State;
 
-        _eyeApplication.StateChanged += HandleStateChanged;
-        _eyeApplication.ClickRotationRequested += HandleClickRotationRequested;
+        _application.StateChanged += HandleStateChanged;
+        _application.ClickRotationRequested += HandleClickRotationRequested;
     }
-
+    
     private void HandleStateChanged(EyeState state)
     {
         Dispatcher.UIThread.Post(() =>
@@ -37,31 +37,31 @@ public partial class EyeViewModel : ViewModelBase, IDisposable
         });
     }
 
-    private void HandleClickRotationRequested(double angle)
-    {
-        RotationRequested?.Invoke(angle);
-    }
-
     public void OnPointerEntered()
-        => _eyeApplication.Show();
+        => _application.Show();
 
     public void OnPointerExited()
-        => _eyeApplication.ScheduleDim();
+        => _application.ScheduleDim();
 
     public void BeginDragging()
-        => _eyeApplication.Drag();
+        => _application.Drag();
 
     public void EndDragging()
-        => _eyeApplication.Show();
+        => _application.Show();
 
     public void OnClick()
-        => _eyeApplication.Click();
+        => _application.Click();
+
+    private void HandleClickRotationRequested(double angle)
+    {
+        ClickRotationRequested?.Invoke(angle);
+    }
 
     public void Dispose()
     {
-        _eyeApplication.StateChanged -= HandleStateChanged;
-        _eyeApplication.ClickRotationRequested -= HandleClickRotationRequested;
+        _application.StateChanged -= HandleStateChanged;
+        _application.ClickRotationRequested -= HandleClickRotationRequested;
 
-        _eyeApplication.Dispose();
+        _application.Dispose();
     }
 }

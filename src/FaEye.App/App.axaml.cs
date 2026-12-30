@@ -1,4 +1,5 @@
 
+using System;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -27,23 +28,23 @@ public partial class App : Avalonia.Application
                 .GetAwaiter()
                 .GetResult();
 
-            var eyeApplication = new EyeApplication(settings);
+            var application = new EyeApplication(settings);
 
-            var eyeViewModel = new EyeViewModel(eyeApplication);
+            var viewModel = new EyeViewModel(application);
 
             desktop.MainWindow = new MainWindow
             {
-                DataContext = eyeViewModel
+                DataContext = viewModel
             };
 
             desktop.Exit += (_, _) =>
             {
                 settingsStore
-                    .SaveAsync(eyeApplication.Settings)
+                    .SaveAsync(application.Settings)
                     .GetAwaiter()
                     .GetResult();
 
-                eyeViewModel.Dispose();
+                viewModel.Dispose();
             };
         }
 

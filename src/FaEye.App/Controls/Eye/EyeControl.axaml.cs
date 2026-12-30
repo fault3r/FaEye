@@ -17,8 +17,7 @@ public partial class EyeControl : UserControl
 {
     private EyeViewModel? _viewModel;
 
-    private double _rotationAngle;
-    private PixelPoint _pressPosition;
+    private double _targetAngle;
 
     public EyeControl()
     {
@@ -31,8 +30,8 @@ public partial class EyeControl : UserControl
     {
         if (_viewModel is not null)
         {
-            _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
-            _viewModel.RotationRequested -= OnRotationRequested;
+            _viewModel.PropertyChanged -= OnPropertyChanged;
+            _viewModel.ClickRotationRequested -= OnClickRotationRequested;
         }
 
         _viewModel = DataContext as EyeViewModel;
@@ -40,45 +39,21 @@ public partial class EyeControl : UserControl
         if (_viewModel is null)
             return;
 
-        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
-        _viewModel.RotationRequested += OnRotationRequested;
+        _viewModel.PropertyChanged += OnPropertyChanged;
+        _viewModel.ClickRotationRequested += OnClickRotationRequested;
 
         ConfigureRotation(_viewModel.Settings.AnimationDuration);
+
         UpdateAppearance(_viewModel.State);
     }
 
-    private void OnRotationRequested(double angle)
-    {
-        Dispatcher.UIThread.Post(() =>
-        {
-            _rotationAngle += angle;
-
-            EyeImage.RenderTransform =
-                TransformOperations.Parse($"rotate({_rotationAngle}deg)");
-        });
-    }
-
-    private void ConfigureRotation(double duration)
-    {
-        EyeImage.Transitions = new Transitions
-        {
-            new TransformOperationsTransition
-            {
-                Property = Visual.RenderTransformProperty,
-                Duration = TimeSpan.FromMilliseconds(duration)
-            }
-        };
-    }
-
-    private void OnViewModelPropertyChanged(
+    private void OnPropertyChanged(
         object? sender,
         PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(EyeViewModel.State) &&
-            _viewModel is not null)
-        {
+        if (e.PropertyName == nameof(EyeViewModel.State)
+            && _viewModel is not null)
             UpdateAppearance(_viewModel.State);
-        }
     }
 
     private void UpdateAppearance(EyeState state)
@@ -89,14 +64,19 @@ public partial class EyeControl : UserControl
         var settings = _viewModel.Settings;
         bool dimmed = state == EyeState.Dimmed;
 
-        CircleBorder.Width = dimmed ? settings.DimSize : settings.Size;
-        CircleBorder.Height = dimmed ? settings.DimSize : settings.Size;
+        EyeDim.Width = dimmed
+            ? settings.DimSize
+            : settings.Size;
 
-        EyeImage.IsVisible = !dimmed;
+        EyeDim.Height = dimmed
+            ? settings.DimSize
+            : settings.Size;
 
-        CircleBorder.Opacity = dimmed
+        EyeDim.Opacity = dimmed
             ? settings.DimOpacity
             : settings.Opacity;
+
+        EyeImage.IsVisible = !dimmed;
     }
 
     private void OnPointerEntered(object? sender, PointerEventArgs e)
@@ -115,8 +95,6 @@ public partial class EyeControl : UserControl
         if (window is null)
             return;
 
-        _pressPosition = window.Position;
-
         _viewModel?.BeginDragging();
         _viewModel?.OnClick(); //we are here!
 
@@ -130,13 +108,29 @@ public partial class EyeControl : UserControl
         if (window is null)
             return;
 
-        var currentPosition = window.Position;
-
-        var moved = currentPosition != _pressPosition;
-
         _viewModel?.EndDragging();
+    }
 
-        if (!moved)
-            _viewModel?.OnClick();
+    private void OnClickRotationRequested(double angle)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            _targetAngle += angle;
+
+            EyeImage.RenderTransform =
+                TransformOperations.Parse($"rotate({_targetAngle}deg)");
+        });
+    }
+
+    private void ConfigureRotation(double duration)
+    {
+        EyeImage.Transitions = new Transitions
+        {
+            new TransformOperationsTransition
+            {
+                Property = Visual.RenderTransformProperty,
+                Duration = TimeSpan.FromMilliseconds(duration)
+            }
+        };
     }
 }

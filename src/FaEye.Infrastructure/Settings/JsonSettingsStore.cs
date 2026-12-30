@@ -1,15 +1,11 @@
 
 using System;
-using System.IO;
 using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
-using FaEye.Application.Abstractions;
 using FaEye.Core.Eye;
 
 namespace FaEye.Infrastructure.Settings;
 
-public sealed class JsonSettingsStore : ISettingsStore
+public sealed class JsonSettingsStore 
 {
     private readonly string _filePath;
 
