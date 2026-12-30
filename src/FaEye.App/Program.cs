@@ -13,9 +13,7 @@ sealed class Program
 
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
-            .UseWayland()
-            .UseSkia()
-            .UseHarfBuzz()
+            .UsePlatformDetect()
             .WithInterFont()
             .LogToTrace();
 }

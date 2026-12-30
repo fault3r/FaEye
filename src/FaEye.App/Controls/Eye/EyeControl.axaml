@@ -10,6 +10,7 @@
     PointerEntered="OnPointerEntered"
     PointerExited="OnPointerExited"
     PointerPressed="OnPointerPressed"
+    PointerMoved="OnPointerMoved"
     PointerReleased="OnPointerReleased">
 
     <Grid>

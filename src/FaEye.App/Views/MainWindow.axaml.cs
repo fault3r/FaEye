@@ -9,9 +9,12 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        TransparencyLevelHint =
-        [
-            WindowTransparencyLevel.Transparent
-        ];
+        Opened += (_, _) =>
+        {
+            Console.WriteLine($"Topmost: {Topmost}");
+            Console.WriteLine($"ShowInTaskbar: {ShowInTaskbar}");
+            Console.WriteLine($"Transparency: {ActualTransparencyLevel}");
+            Console.WriteLine($"WindowState: {WindowState}");
+        };
     }
 }
