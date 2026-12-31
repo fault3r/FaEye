@@ -1,4 +1,5 @@
 
+using System;
 using SDL3;
 
 namespace FaEye.App.Sdl;
@@ -13,7 +14,9 @@ public sealed class SdlWindow : IDisposable
             title,
             width,
             height,
-            (SDL.WindowFlags)0
+            flags: SDL.WindowFlags.AlwaysOnTop
+                | SDL.WindowFlags.Transparent        
+                | SDL.WindowFlags.Borderless
         );
 
         if (Handle == IntPtr.Zero)
@@ -21,12 +24,8 @@ public sealed class SdlWindow : IDisposable
     }
 
     public void Show()
-    {
-        SDL.ShowWindow(Handle);
-    }
+        => SDL.ShowWindow(Handle);
 
     public void Dispose()
-    {
-        SDL.DestroyWindow(Handle);
-    }
+        => SDL.DestroyWindow(Handle);
 }

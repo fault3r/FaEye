@@ -18,7 +18,14 @@ public sealed class SdlRenderer : IDisposable
             throw new InvalidOperationException(SDL.GetError());
     }
 
-    public void Clear(byte red, byte green, byte blue, byte alpha = 255)
+    public void DrawCircle(
+       int centerX,
+       int centerY,
+       int radius,
+       byte red,
+       byte green,
+       byte blue,
+       byte alpha = 255)
     {
         SDL.SetRenderDrawColor(
             Handle,
@@ -28,16 +35,21 @@ public sealed class SdlRenderer : IDisposable
             alpha
         );
 
-        SDL.RenderClear(Handle);
-    }
+        for (int y = -radius; y <= radius; y++)
+        {
+            int x = (int)Math.Sqrt(radius * radius - y * y);
 
-    public void Present()
-    {
+            SDL.RenderLine(
+                Handle,
+                centerX - x,
+                centerY + y,
+                centerY + y
+            );
+        }
+        
         SDL.RenderPresent(Handle);
     }
 
     public void Dispose()
-    {
-        SDL.DestroyRenderer(Handle);
-    }
+        => SDL.DestroyRenderer(Handle);
 }
