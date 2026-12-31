@@ -1,34 +1,57 @@
-FaEye/
-├── FaEye.sln
-└── src/
-    ├── FaEye.Core/
-    │   ├── Eye/
-    │   │   ├── EyeSettings.cs
-    │   │   └── EyeState.cs
-    │   └── Common/
-    │
-    ├── FaEye.Application/
-    │   ├── Abstractions/
-    │   │   └── ISettingsStore.cs
-    │   └── Eye/
-    │       └── EyeApplication.cs
-    │
-    ├── FaEye.Infrastructure/
-    │   └── Settings/
-    │       └── JsonSettingsStore.cs
-    │
-    └── FaEye.App/
-        ├── Controls/
-        │   └── Eye/
-        │       ├── EyeControl.axaml
-        │       └── EyeControl.axaml.cs
-        ├── ViewModels/
-        │   ├── ViewModelBase.cs
-        │   └── EyeViewModel.cs
-        ├── Views/
-        │   ├── MainWindow.axaml
-        │   └── MainWindow.axaml.cs
-        ├── Assets/
-        ├── App.axaml
-        ├── App.axaml.cs
-        └── Program.cs
+.
+├── FaEye.slnx
+├── readme.md
+├── src
+│   ├── FaEye.App
+│   │   ├── bin
+│   │   │   └── Debug
+│   │   ├── FaEye.App.csproj
+│   │   ├── obj
+│   │   │   ├── Debug
+│   │   │   ├── FaEye.App.csproj.nuget.dgspec.json
+│   │   │   ├── FaEye.App.csproj.nuget.g.props
+│   │   │   ├── FaEye.App.csproj.nuget.g.targets
+│   │   │   ├── project.assets.json
+│   │   │   └── project.nuget.cache
+│   │   └── Program.cs
+│   ├── FaEye.Application
+│   │   ├── bin
+│   │   │   └── Debug
+│   │   ├── EyeApplication.cs
+│   │   ├── FaEye.Application.csproj
+│   │   └── obj
+│   │       ├── Debug
+│   │       ├── FaEye.Application.csproj.nuget.dgspec.json
+│   │       ├── FaEye.Application.csproj.nuget.g.props
+│   │       ├── FaEye.Application.csproj.nuget.g.targets
+│   │       ├── project.assets.json
+│   │       └── project.nuget.cache
+│   ├── FaEye.Core
+│   │   ├── bin
+│   │   │   └── Debug
+│   │   ├── EyeSettings.cs
+│   │   ├── EyeState.cs
+│   │   ├── FaEye.Core.csproj
+│   │   └── obj
+│   │       ├── Debug
+│   │       ├── FaEye.Core.csproj.nuget.dgspec.json
+│   │       ├── FaEye.Core.csproj.nuget.g.props
+│   │       ├── FaEye.Core.csproj.nuget.g.targets
+│   │       ├── project.assets.json
+│   │       └── project.nuget.cache
+│   └── FaEye.Infrastructure
+│       ├── bin
+│       │   └── Debug
+│       ├── FaEye.Infrastructure.csproj
+│       ├── obj
+│       │   ├── Debug
+│       │   ├── FaEye.Infrastructure.csproj.nuget.dgspec.json
+│       │   ├── FaEye.Infrastructure.csproj.nuget.g.props
+│       │   ├── FaEye.Infrastructure.csproj.nuget.g.targets
+│       │   ├── project.assets.json
+│       │   └── project.nuget.cache
+│       └── Settings
+│           └── JsonSettingsStore.cs
+└── tree
+
+23 directories, 32 files

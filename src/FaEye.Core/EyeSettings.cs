@@ -1,7 +1,7 @@
 
 using System;
 
-namespace FaEye.Core.Eye;
+namespace FaEye.Core;
 
 public sealed class EyeSettings
 {

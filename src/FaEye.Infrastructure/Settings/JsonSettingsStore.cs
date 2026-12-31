@@ -1,7 +1,7 @@
 
 using System;
 using System.Text.Json;
-using FaEye.Core.Eye;
+using FaEye.Core;
 
 namespace FaEye.Infrastructure.Settings;
 

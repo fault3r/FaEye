@@ -1,8 +1,8 @@
 
 using System;
-using FaEye.Core.Eye;
+using FaEye.Core;
 
-namespace FaEye.Application.Eye;
+namespace FaEye.Application;
 
 public sealed class EyeApplication : IDisposable
 {
