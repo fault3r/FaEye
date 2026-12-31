@@ -8,14 +8,14 @@
     mc:Ignorable="d"
     x:Class="FaEye.App.Views.MainWindow"
     Title="Fa-Eye"
-    Width="128"
-    Height="128"
     CanResize="False"
     Topmost="True"
     ShowInTaskbar="False"
     WindowDecorations="None"
     WindowStartupLocation="CenterScreen"
-    Background="Transparent">    
+    Background="Transparent"
+    Width="256"
+    Height="256">
 
     <eye:EyeControl />
 

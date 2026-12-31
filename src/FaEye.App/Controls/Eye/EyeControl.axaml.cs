@@ -5,7 +5,6 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
 using FaEye.App.ViewModels;
@@ -17,6 +16,7 @@ public partial class EyeControl : UserControl
 {
     private EyeViewModel? _viewModel;
 
+    private PixelPoint _clickPosition;
     private double _targetAngle;
 
     public EyeControl()
@@ -53,7 +53,12 @@ public partial class EyeControl : UserControl
     {
         if (e.PropertyName == nameof(EyeViewModel.State)
             && _viewModel is not null)
+
+        {
             UpdateAppearance(_viewModel.State);
+        }
+
+        Console.WriteLine($"[{DateTime.Now}] Status: {_viewModel?.State}");
     }
 
     private void UpdateAppearance(EyeState state)
@@ -90,25 +95,22 @@ public partial class EyeControl : UserControl
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
-        var window = TopLevel.GetTopLevel(this) as Window;
-
-        if (window is null)
+        if (TopLevel.GetTopLevel(this) is not Window window)
             return;
 
+        _clickPosition = GetMousePosition(e);
+
         _viewModel?.BeginDragging();
-        _viewModel?.OnClick(); //we are here!
 
         window.BeginMoveDrag(e);
     }
 
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
-        var window = TopLevel.GetTopLevel(this) as Window;
-
-        if (window is null)
-            return;
-
         _viewModel?.EndDragging();
+
+        if (IsClick(GetMousePosition(e)))
+            _viewModel?.OnClick();
     }
 
     private void OnClickRotationRequested(double angle)
@@ -120,6 +122,17 @@ public partial class EyeControl : UserControl
             EyeImage.RenderTransform =
                 TransformOperations.Parse($"rotate({_targetAngle}deg)");
         });
+    }
+
+    private bool IsClick(PixelPoint releasePosition)
+        => Math.Abs(releasePosition.X - _clickPosition.X) <= 5
+        && Math.Abs(releasePosition.Y - _clickPosition.Y) <= 5;
+
+    private PixelPoint GetMousePosition(PointerEventArgs e)
+    {
+        var topLevel = TopLevel.GetTopLevel(this);
+        var position = e.GetPosition(topLevel);
+        return topLevel!.PointToScreen(position);
     }
 
     private void ConfigureRotation(double duration)

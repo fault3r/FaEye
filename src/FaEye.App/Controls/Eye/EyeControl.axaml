@@ -17,11 +17,11 @@
             x:Name="EyeDim"
             Width="{Binding Settings.Size}"
             Height="{Binding Settings.Size}"
-            CornerRadius="50"
             Background="{Binding Settings.BackgroundColor}"
             Opacity="{Binding Settings.Opacity}"
             HorizontalAlignment="Center"
-            VerticalAlignment="Center">
+            VerticalAlignment="Center"
+            CornerRadius="50">
 
             <Image
                 x:Name="EyeImage"
