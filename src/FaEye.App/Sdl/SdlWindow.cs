@@ -6,26 +6,29 @@ namespace FaEye.App.Sdl;
 
 public sealed class SdlWindow : IDisposable
 {
-    public IntPtr Handle { get; }
+    public IntPtr Handler { get; }
 
     public SdlWindow(string title, int width, int height)
     {
-        Handle = SDL.CreateWindow(
+        Handler = SDL.CreateWindow(
             title,
             width,
             height,
-            flags: SDL.WindowFlags.AlwaysOnTop
-                | SDL.WindowFlags.Transparent        
-                | SDL.WindowFlags.Borderless
+            SDL.WindowFlags.Transparent | SDL.WindowFlags.Borderless
         );
 
-        if (Handle == IntPtr.Zero)
+        if (Handler == IntPtr.Zero)
             throw new InvalidOperationException(SDL.GetError());
     }
 
     public void Show()
-        => SDL.ShowWindow(Handle);
+    {
+        SDL.ShowWindow(Handler);
+    }
 
     public void Dispose()
-        => SDL.DestroyWindow(Handle);
+    {
+        if (Handler != IntPtr.Zero)
+            SDL.DestroyWindow(Handler);
+    }
 }

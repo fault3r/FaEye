@@ -6,50 +6,156 @@ namespace FaEye.App.Sdl;
 
 public sealed class SdlRenderer : IDisposable
 {
-    public IntPtr Handle { get; }
+    public IntPtr Handler { get; }
+
+    private IntPtr _font;
 
     public SdlRenderer(SdlWindow window)
     {
         ArgumentNullException.ThrowIfNull(window);
 
-        Handle = SDL.CreateRenderer(window.Handle, null);
+        Handler = SDL.CreateRenderer(window.Handler, null);
 
-        if (Handle == IntPtr.Zero)
+        if (Handler == IntPtr.Zero)
             throw new InvalidOperationException(SDL.GetError());
     }
 
-    public void DrawCircle(
-       int centerX,
-       int centerY,
-       int radius,
-       byte red,
-       byte green,
-       byte blue,
-       byte alpha = 255)
+    public void LoadFont(string fontPath, float fontSize)
     {
-        SDL.SetRenderDrawColor(
-            Handle,
-            red,
-            green,
-            blue,
-            alpha
-        );
+        ArgumentException.ThrowIfNullOrWhiteSpace(fontPath);
+
+        _font = TTF.OpenFont(fontPath, fontSize);
+
+        if (_font == IntPtr.Zero)
+            throw new InvalidOperationException(SDL.GetError());
+    }
+
+    public void Clear(
+        byte red = 0,
+        byte green = 0,
+        byte blue = 0,
+        byte alpha = 0)
+    {
+        SDL.SetRenderDrawColor(Handler, red, green, blue, alpha);
+        SDL.RenderClear(Handler);
+    }
+
+    public void DrawCircle(
+        int centerX,
+        int centerY,
+        int radius,
+        byte red,
+        byte green,
+        byte blue,
+        byte alpha = 255)
+    {
+        SDL.SetRenderDrawColor(Handler, red, green, blue, alpha);
 
         for (int y = -radius; y <= radius; y++)
         {
             int x = (int)Math.Sqrt(radius * radius - y * y);
 
             SDL.RenderLine(
-                Handle,
+                Handler,
                 centerX - x,
                 centerY + y,
+                centerX + x,
                 centerY + y
             );
         }
-        
-        SDL.RenderPresent(Handle);
+    }
+
+    public void DrawText(
+      string text,
+      int centerX,
+      int centerY,
+      double angle = 0,
+      byte red = 255,
+      byte green = 255,
+      byte blue = 255,
+      byte alpha = 255)
+    {
+        if (_font == IntPtr.Zero)
+            throw new InvalidOperationException("Font has not been loaded.");
+
+        if (string.IsNullOrEmpty(text))
+            return;
+
+        var color = new SDL.Color
+        {
+            R = red,
+            G = green,
+            B = blue,
+            A = alpha
+        };
+        IntPtr surface = TTF.RenderTextBlended(
+            _font,
+            text,
+            UIntPtr.Zero,
+            color
+        );
+
+        if (surface == IntPtr.Zero)
+            throw new InvalidOperationException(SDL.GetError());
+
+        try
+        {
+            IntPtr texture = SDL.CreateTextureFromSurface(
+                Handler,
+                surface
+            );
+
+            if (texture == IntPtr.Zero)
+                throw new InvalidOperationException(SDL.GetError());
+
+            try
+            {
+                SDL.GetTextureSize(
+                    texture,
+                    out float width,
+                    out float height
+                );
+
+                var destination = new SDL.FRect
+                {
+                    X = centerX - width / 2,
+                    Y = centerY - height / 2,
+                    W = width,
+                    H = height
+                };
+
+                SDL.RenderTextureRotated(
+                    Handler,
+                    texture,
+                    IntPtr.Zero,
+                    destination,
+                    angle,
+                    IntPtr.Zero,
+                    SDL.FlipMode.None
+                );
+            }
+            finally
+            {
+                SDL.DestroyTexture(texture);
+            }
+        }
+        finally
+        {
+            SDL.DestroySurface(surface);
+        }
+    }
+
+    public void Present()
+    {
+        SDL.RenderPresent(Handler);
     }
 
     public void Dispose()
-        => SDL.DestroyRenderer(Handle);
+    {
+        if (_font != IntPtr.Zero)
+            TTF.CloseFont(_font);
+
+        if (Handler != IntPtr.Zero)
+            SDL.DestroyRenderer(Handler);
+    }
 }
