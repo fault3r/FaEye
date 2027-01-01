@@ -10,13 +10,18 @@
   <ItemGroup>
     <PackageReference Include="SDL3-CS" Version="3.4.22" />
     <PackageReference Include="SDL3-CS.Linux" Version="3.4.22" />
-    <PackageReference Include="SDL3-CS.Linux.Image" Version="3.4.10.1" />
     <PackageReference Include="SDL3-CS.Linux.TTF" Version="3.2.2.16" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../FaEye.Application/FaEye.Application.csproj" />
     <ProjectReference Include="../FaEye.Infrastructure/FaEye.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets/fa-eye.png">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

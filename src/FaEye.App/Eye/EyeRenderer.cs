@@ -1,3 +1,4 @@
+
 using System;
 using System.IO;
 using FaEye.App.Sdl;
@@ -51,12 +52,15 @@ public sealed class EyeRenderer : IDisposable
 
         if (_renderer.HasImage)
         {
-            int iconSize = Math.Min(_settings.IconSize, Math.Min(_settings.Width, _settings.Height));
+            int iconSize = (int)Math.Min(
+                _settings.IconSize,
+                Math.Min(_settings.Width, _settings.Height));
+
             _renderer.DrawImage(
                 _settings.Width / 2,
                 _settings.Height / 2,
-                (int)iconSize,
-                (int)iconSize,
+                iconSize,
+                iconSize,
                 _animation.Angle,
                 alpha);
         }
@@ -70,11 +74,15 @@ public sealed class EyeRenderer : IDisposable
             return configuredPath;
 
         string directPath = Path.GetFullPath(configuredPath);
+
         if (File.Exists(directPath))
             return directPath;
 
         string fileName = Path.GetFileName(configuredPath);
-        string assetPath = Path.GetFullPath(Path.Combine("Assets", fileName));
+
+        string assetPath = Path.GetFullPath(
+            Path.Combine("Assets", fileName));
+
         if (File.Exists(assetPath))
             return assetPath;
 

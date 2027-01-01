@@ -1,6 +1,5 @@
 using System;
 using SDL3;
-using SDL3_image;
 
 namespace FaEye.App.Sdl;
 
@@ -38,13 +37,25 @@ public sealed class SdlRenderer : IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
 
         UnloadImage();
-        _imageTexture = IMG.LoadTexture(Handler, imagePath);
 
-        if (_imageTexture == IntPtr.Zero)
+        IntPtr surface = SDL.LoadSurface(imagePath);
+
+        if (surface == IntPtr.Zero)
             throw new InvalidOperationException(
-                $"Could not load PNG '{imagePath}': {SDL.GetError()}");
-    }
+                $"Could not load image '{imagePath}': {SDL.GetError()}");
 
+        try
+        {
+            _imageTexture = SDL.CreateTextureFromSurface(Handler, surface);
+
+            if (_imageTexture == IntPtr.Zero)
+                throw new InvalidOperationException(SDL.GetError());
+        }
+        finally
+        {
+            SDL.DestroySurface(surface);
+        }
+    }
     public void UnloadImage()
     {
         if (_imageTexture == IntPtr.Zero)
