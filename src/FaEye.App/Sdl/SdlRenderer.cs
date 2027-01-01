@@ -1,6 +1,6 @@
-
 using System;
 using SDL3;
+using SDL3_image;
 
 namespace FaEye.App.Sdl;
 
@@ -9,6 +9,9 @@ public sealed class SdlRenderer : IDisposable
     public IntPtr Handler { get; }
 
     private IntPtr _font;
+    private IntPtr _imageTexture;
+
+    public bool HasImage => _imageTexture != IntPtr.Zero;
 
     public SdlRenderer(SdlWindow window)
     {
@@ -28,6 +31,27 @@ public sealed class SdlRenderer : IDisposable
 
         if (_font == IntPtr.Zero)
             throw new InvalidOperationException(SDL.GetError());
+    }
+
+    public void LoadImage(string imagePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
+
+        UnloadImage();
+        _imageTexture = IMG.LoadTexture(Handler, imagePath);
+
+        if (_imageTexture == IntPtr.Zero)
+            throw new InvalidOperationException(
+                $"Could not load PNG '{imagePath}': {SDL.GetError()}");
+    }
+
+    public void UnloadImage()
+    {
+        if (_imageTexture == IntPtr.Zero)
+            return;
+
+        SDL.DestroyTexture(_imageTexture);
+        _imageTexture = IntPtr.Zero;
     }
 
     public void Clear(
@@ -60,20 +84,49 @@ public sealed class SdlRenderer : IDisposable
                 centerX - x,
                 centerY + y,
                 centerX + x,
-                centerY + y
-            );
+                centerY + y);
         }
     }
 
+    public void DrawImage(
+        int centerX,
+        int centerY,
+        int width,
+        int height,
+        double angle,
+        byte alpha = 255)
+    {
+        if (_imageTexture == IntPtr.Zero)
+            return;
+
+        SDL.SetTextureAlphaMod(_imageTexture, alpha);
+
+        var destination = new SDL.FRect
+        {
+            X = centerX - width / 2f,
+            Y = centerY - height / 2f,
+            W = width,
+            H = height
+        };
+
+        SDL.RenderTextureRotated(
+            Handler,
+            _imageTexture,
+            IntPtr.Zero,
+            destination,
+            angle,
+            IntPtr.Zero,
+            SDL.FlipMode.None);
+    }
+
     public void DrawText(
-      string text,
-      int centerX,
-      int centerY,
-      double angle = 0,
-      byte red = 255,
-      byte green = 255,
-      byte blue = 255,
-      byte alpha = 255)
+        string text,
+        int centerX,
+        int centerY,
+        byte red = 255,
+        byte green = 255,
+        byte blue = 255,
+        byte alpha = 255)
     {
         if (_font == IntPtr.Zero)
             throw new InvalidOperationException("Font has not been loaded.");
@@ -88,22 +141,16 @@ public sealed class SdlRenderer : IDisposable
             B = blue,
             A = alpha
         };
+
         IntPtr surface = TTF.RenderTextBlended(
-            _font,
-            text,
-            UIntPtr.Zero,
-            color
-        );
+            _font, text, UIntPtr.Zero, color);
 
         if (surface == IntPtr.Zero)
             throw new InvalidOperationException(SDL.GetError());
 
         try
         {
-            IntPtr texture = SDL.CreateTextureFromSurface(
-                Handler,
-                surface
-            );
+            IntPtr texture = SDL.CreateTextureFromSurface(Handler, surface);
 
             if (texture == IntPtr.Zero)
                 throw new InvalidOperationException(SDL.GetError());
@@ -113,8 +160,7 @@ public sealed class SdlRenderer : IDisposable
                 SDL.GetTextureSize(
                     texture,
                     out float width,
-                    out float height
-                );
+                    out float height);
 
                 var destination = new SDL.FRect
                 {
@@ -124,15 +170,8 @@ public sealed class SdlRenderer : IDisposable
                     H = height
                 };
 
-                SDL.RenderTextureRotated(
-                    Handler,
-                    texture,
-                    IntPtr.Zero,
-                    destination,
-                    angle,
-                    IntPtr.Zero,
-                    SDL.FlipMode.None
-                );
+                SDL.RenderTexture(
+                    Handler, texture, IntPtr.Zero, destination);
             }
             finally
             {
@@ -152,8 +191,13 @@ public sealed class SdlRenderer : IDisposable
 
     public void Dispose()
     {
+        UnloadImage();
+
         if (_font != IntPtr.Zero)
+        {
             TTF.CloseFont(_font);
+            _font = IntPtr.Zero;
+        }
 
         if (Handler != IntPtr.Zero)
             SDL.DestroyRenderer(Handler);

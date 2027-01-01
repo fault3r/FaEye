@@ -1,4 +1,3 @@
-
 using System;
 using SDL3;
 
@@ -14,8 +13,7 @@ public sealed class SdlWindow : IDisposable
             title,
             width,
             height,
-            SDL.WindowFlags.Transparent | SDL.WindowFlags.Borderless
-        );
+            SDL.WindowFlags.Transparent | SDL.WindowFlags.Borderless);
 
         if (Handler == IntPtr.Zero)
             throw new InvalidOperationException(SDL.GetError());

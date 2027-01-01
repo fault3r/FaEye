@@ -1,10 +1,23 @@
-
 using System;
 
 namespace FaEye.Core;
 
 public sealed class EyeSettings
 {
+    // SDL window and drawing settings.
+    public string Title { get; set; } = "FaEye";
+    public int Width { get; set; } = 100;
+    public int Height { get; set; } = 100;
+    public byte Red { get; set; } = 0;
+    public byte Green { get; set; } = 166;
+    public byte Blue { get; set; } = 147;
+    public byte Alpha { get; set; } = 255;
+    public int FrameDelay { get; set; } = 16;
+    public string FontPath { get; set; } =
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
+    public float FontSize { get; set; } = 10;
+
+    // Eye behavior settings.
     public double Size { get; set; } = 64;
     public double DimSize { get; set; } = 58;
     public double IconSize { get; set; } = 62;
@@ -18,6 +31,21 @@ public sealed class EyeSettings
 
     public void Validate()
     {
+        if (string.IsNullOrWhiteSpace(Title))
+            throw new ArgumentException("Window title cannot be empty.", nameof(Title));
+
+        if (Width is <= 0 or >= 4096)
+            throw new ArgumentOutOfRangeException(nameof(Width));
+
+        if (Height is <= 0 or >= 4096)
+            throw new ArgumentOutOfRangeException(nameof(Height));
+
+        if (FrameDelay is < 1 or > 1000)
+            throw new ArgumentOutOfRangeException(nameof(FrameDelay));
+
+        if (FontSize is <= 0 or > 256)
+            throw new ArgumentOutOfRangeException(nameof(FontSize));
+
         if (Size is <= 0 or >= 128)
             throw new ArgumentOutOfRangeException(nameof(Size));
 
@@ -36,7 +64,7 @@ public sealed class EyeSettings
         if (DimDelay is < 0 or > 1000)
             throw new ArgumentOutOfRangeException(nameof(DimDelay));
 
-        if (AnimationDuration  is < 0 or > 10000)
+        if (AnimationDuration is < 0 or > 10000)
             throw new ArgumentOutOfRangeException(nameof(AnimationDuration));
 
         if (ClickRotationAngle is < -360 or > 360)

@@ -1,4 +1,3 @@
-
 using System;
 using SDL3;
 
@@ -51,6 +50,7 @@ public sealed class EyeInput
                         Clicked?.Invoke();
 
                     _pressed = false;
+                    _dragged = false;
                     Released?.Invoke();
                 }
                 break;

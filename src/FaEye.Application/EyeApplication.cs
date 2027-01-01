@@ -1,4 +1,3 @@
-
 using System;
 using FaEye.Core;
 
@@ -8,24 +7,20 @@ public sealed class EyeApplication : IDisposable
 {
     public EyeState State { get; private set; }
 
-    private readonly EyeSettings _settings;
-    public EyeSettings Settings => _settings;
+    public EyeSettings Settings { get; }
 
     private CancellationTokenSource? _dimCancellation;
-
     private bool _disposed;
 
     public EyeApplication(EyeSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        _settings = settings;
-
+        Settings = settings;
         State = EyeState.Visible;
     }
 
     public event Action<EyeState>? StateChanged;
-
     public event Action<double>? ClickRotationRequested;
 
     private void SetState(EyeState state)
@@ -34,23 +29,19 @@ public sealed class EyeApplication : IDisposable
             return;
 
         State = state;
-
         StateChanged?.Invoke(State);
     }
 
     public void Show()
     {
         ThrowIfDisposed();
-
         CancelDim();
-
         SetState(EyeState.Visible);
     }
 
     public void Dim()
     {
         ThrowIfDisposed();
-
         CancelDim();
 
         if (State == EyeState.Dragging)
@@ -62,16 +53,13 @@ public sealed class EyeApplication : IDisposable
     public void Drag()
     {
         ThrowIfDisposed();
-
         CancelDim();
-
         SetState(EyeState.Dragging);
     }
 
     public void ScheduleDim()
     {
         ThrowIfDisposed();
-
         CancelDim();
 
         if (State == EyeState.Dragging)
@@ -79,7 +67,6 @@ public sealed class EyeApplication : IDisposable
 
         var cancellation = new CancellationTokenSource();
         _dimCancellation = cancellation;
-
         _ = DimDelayAsync(cancellation);
     }
 
@@ -87,16 +74,13 @@ public sealed class EyeApplication : IDisposable
     {
         var cancellation = _dimCancellation;
         _dimCancellation = null;
-
         cancellation?.Cancel();
     }
 
     public void Click()
     {
         ThrowIfDisposed();
-
-        ClickRotationRequested?.Invoke(
-            _settings.ClickRotationAngle);
+        ClickRotationRequested?.Invoke(Settings.ClickRotationAngle);
     }
 
     public void Dispose()
@@ -105,27 +89,22 @@ public sealed class EyeApplication : IDisposable
             return;
 
         _disposed = true;
-
         CancelDim();
-
         StateChanged = null;
-
         ClickRotationRequested = null;
     }
 
-    private async Task DimDelayAsync(
-        CancellationTokenSource cancellation)
+    private async Task DimDelayAsync(CancellationTokenSource cancellation)
     {
         try
         {
             await Task.Delay(
-                TimeSpan.FromSeconds(_settings.DimDelay),
-                cancellation.Token
-            );
+                TimeSpan.FromSeconds(Settings.DimDelay),
+                cancellation.Token).ConfigureAwait(false);
 
-            if (!_disposed
-                && !cancellation.IsCancellationRequested
-                && State != EyeState.Dragging)
+            if (!_disposed &&
+                !cancellation.IsCancellationRequested &&
+                State != EyeState.Dragging)
             {
                 SetState(EyeState.Dimmed);
             }

@@ -1,11 +1,11 @@
-
 using System;
+using System.IO;
 using System.Text.Json;
 using FaEye.Core;
 
 namespace FaEye.Infrastructure.Settings;
 
-public sealed class JsonSettingsStore 
+public sealed class JsonSettingsStore
 {
     private readonly string _filePath;
 
@@ -16,15 +16,12 @@ public sealed class JsonSettingsStore
 
     public JsonSettingsStore()
     {
-        var directory = Path.Combine(
-            Environment.GetFolderPath(
-                Environment.SpecialFolder.ApplicationData),
+        string directory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "FaEye");
 
         _filePath = Path.Combine(directory, "settings.json");
     }
-
-
 
     public async Task<EyeSettings> LoadAsync(
         CancellationToken cancellationToken = default)
@@ -34,17 +31,14 @@ public sealed class JsonSettingsStore
 
         try
         {
-            var json = await File.ReadAllTextAsync(
-                _filePath,
-                cancellationToken).ConfigureAwait(false);
+            string json = await File.ReadAllTextAsync(
+                _filePath, cancellationToken).ConfigureAwait(false);
 
-            var settings = JsonSerializer.Deserialize<EyeSettings>(
-                               json,
-                               JsonOptions)
-                           ?? new EyeSettings();
+            EyeSettings settings =
+                JsonSerializer.Deserialize<EyeSettings>(json, JsonOptions)
+                ?? new EyeSettings();
 
             settings.Validate();
-
             return settings;
         }
         catch (JsonException)
@@ -55,31 +49,27 @@ public sealed class JsonSettingsStore
         {
             return new EyeSettings();
         }
+        catch (ArgumentException)
+        {
+            return new EyeSettings();
+        }
     }
-
 
     public async Task SaveAsync(
         EyeSettings settings,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(settings);
-
         settings.Validate();
 
-        var directory = Path.GetDirectoryName(_filePath)!;
-
+        string directory = Path.GetDirectoryName(_filePath)!;
         Directory.CreateDirectory(directory);
 
-        var json = JsonSerializer.Serialize(
-            settings,
-            JsonOptions);
-
-        var temporaryPath = _filePath + ".tmp";
+        string json = JsonSerializer.Serialize(settings, JsonOptions);
+        string temporaryPath = _filePath + ".tmp";
 
         await File.WriteAllTextAsync(
-            temporaryPath,
-            json,
-            cancellationToken).ConfigureAwait(false);
+            temporaryPath, json, cancellationToken).ConfigureAwait(false);
 
         File.Move(temporaryPath, _filePath, true);
     }

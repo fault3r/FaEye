@@ -1,4 +1,3 @@
-
 using System;
 using SDL3;
 
@@ -12,15 +11,6 @@ public sealed class SdlEventLoop
     {
         ArgumentNullException.ThrowIfNull(onFrame);
         ArgumentNullException.ThrowIfNull(onEvent);
-
-        if (!SDL.Init(SDL.InitFlags.Video))
-        {
-            Console.WriteLine(SDL.GetError());
-            return;
-        }
-        
-        if (!TTF.Init())
-            throw new InvalidOperationException(SDL.GetError());
 
         bool running = true;
 
@@ -41,7 +31,6 @@ public sealed class SdlEventLoop
                 break;
 
             onFrame();
-
             SDL.Delay(16);
         }
     }
